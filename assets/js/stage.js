@@ -1,5 +1,5 @@
-import { ESCENAS } from "./scenes/registro.js?v=4c0c80b309";
-import { barraDeEstado } from "./icons.js?v=4c0c80b309";
+import { ESCENAS } from "./scenes/registro.js?v=7466b401b9";
+import { barraDeEstado } from "./icons.js?v=7466b401b9";
 
 /**
  * Escenario del teléfono 3D — orquestador (plan, 4.1/4.2/5.3/5.4).
@@ -51,6 +51,16 @@ const PASO_MAX_FUNDIDO = 0.125;
  * moradas arriba y abajo y Login se fundía sobre ellas (#11).
  */
 const ESCALA_MASCOTA = 9.5;
+
+/**
+ * Pose de reposo con el cuerpo 3D (telefono3d.js): de tres cuartos, volteado hacia el texto de la otra columna y apenas
+ * recostado, para que se vean el costado y el canto. Con el teléfono de CSS (respaldo) queda de frente, como siempre.
+ */
+// `escala`: la orilla cercana crece con la perspectiva; así el teléfono sigue cabiendo en la pantalla y en la franja.
+const POSE = { y: 22, x: 6, yMovil: 27, escala: 0.94 };
+// Sin mouse (móvil y tablet), entre giro y giro el teléfono se mece con el scroll estos grados y vuelve a su pose.
+const VAIVEN = 9;
+const ENTRADA_POSE_MS = 1100;
 
 function leerParametrosDeInspeccion() {
   const params = new URLSearchParams(window.location.search);
@@ -467,7 +477,21 @@ function inicializarCoreografia(telefono, pantalla, sombraVuelo) {
     // Dos columnas en escritorio también sin movimiento (el teléfono salta de lado).
     const lateral = geo.escritorio;
     const xDe = (lado) => (lateral ? geo.columnas[String(lado)] : 0);
-    const e = { y, base: "login", encima: null, t: 0, rot: 0, x: xDe(LADO_HERO), escala: 1, opacidad: 1, mascota: 1, enGiro: false, sombra: 0 };
+    const e = { y, base: "login", encima: null, t: 0, rot: 0, x: xDe(LADO_HERO), escala: 1, opacidad: 1, mascota: 1, enGiro: false, sombra: 0, ladoPose: LADO_HERO, vaiven: 0 };
+
+    if (!lateral && conMovimiento) {
+      // Tramo quieto en el que cae `y` (entre el final de un giro y el inicio del siguiente): vale 0 en las dos puntas.
+      let desde = geo.hero.ini;
+      for (const s of geo.segmentos) {
+        if (s.tipo !== "giro") continue;
+        if (y < s.ini) {
+          e.vaiven = Math.sin(limitar01((y - desde) / Math.max(1, s.ini - desde)) * Math.PI * 2);
+          break;
+        }
+        if (y <= s.fin) break;
+        desde = s.fin;
+      }
+    }
 
     if (y < geo.hero.fin) {
       const p = limitar01((y - geo.hero.ini) / (geo.hero.fin - geo.hero.ini));
@@ -483,6 +507,7 @@ function inicializarCoreografia(telefono, pantalla, sombraVuelo) {
 
     let escena = "login";
     let xFinal = xDe(LADO_HERO);
+    let poseFinal = LADO_HERO;
     for (const s of geo.segmentos) {
       const ini = conMovimiento || s.tipo !== "giro" ? s.ini : Math.min(s.ini, s.cruceTexto - 160, s.salidaLibre ?? Infinity);
       const fin =
@@ -495,6 +520,7 @@ function inicializarCoreografia(telefono, pantalla, sombraVuelo) {
           e.encima = s.despues;
           e.t = p;
           e.x = xFinal;
+          e.ladoPose = poseFinal;
           return e;
         }
         if (!conMovimiento) {
@@ -509,6 +535,7 @@ function inicializarCoreografia(telefono, pantalla, sombraVuelo) {
             const ya = y >= s.cruceTexto;
             e.base = ya ? s.despues : s.antes;
             e.x = xDe(ya ? s.lado : s.ladoAntes);
+            e.ladoPose = ya ? s.lado || poseFinal : poseFinal;
             e.opacidad = ya ? suave((y - regreso) / 100) : 1 - suave((y - salida) / 120);
           } else {
             const k = suave((y - s.cruceTexto) / 60 + 1);
@@ -516,6 +543,7 @@ function inicializarCoreografia(telefono, pantalla, sombraVuelo) {
             e.encima = s.despues;
             e.t = k;
             e.x = xDe(s.lado);
+            e.ladoPose = poseFinal + ((s.lado || poseFinal) - poseFinal) * k;
           }
           return e;
         }
@@ -523,6 +551,8 @@ function inicializarCoreografia(telefono, pantalla, sombraVuelo) {
         e.base = p * 360 < 180 ? s.antes : s.despues;
         e.rot = p * 360;
         e.enGiro = true;
+        // El centro (cierre) conserva la pose de la fase anterior: nunca termina plano de frente.
+        e.ladoPose = poseFinal + ((s.lado || poseFinal) - poseFinal) * entradaYSalida(p);
         e.sombra = a;
         if (lateral) {
           // De una columna a la otra (o al centro, en el cierre), con escala
@@ -535,22 +565,50 @@ function inicializarCoreografia(telefono, pantalla, sombraVuelo) {
         return e;
       }
       escena = s.despues;
-      if (s.tipo === "giro") xFinal = xDe(s.lado);
+      if (s.tipo === "giro") {
+        xFinal = xDe(s.lado);
+        poseFinal = s.lado || poseFinal;
+      }
     }
     e.base = escena;
     e.x = xFinal;
+    e.ladoPose = poseFinal;
     return e;
   }
 
+  // Cuánto de la pose se aplica (0..1): entra suave cuando llega el cuerpo 3D.
+  let fuerzaPose = 0;
+  telefono.addEventListener("yaruki:cuerpo", (ev) => {
+    const llegar = (f) => {
+      fuerzaPose = f;
+      aplicar(estadoEn(virtual));
+    };
+    if (!ev.detail.activo || modo === "reducido") {
+      llegar(ev.detail.activo ? 1 : 0);
+      return;
+    }
+    const t0 = performance.now();
+    const entrar = (t) => {
+      if (telefono.dataset.cuerpo !== "3d") return;
+      const p = limitar01((t - t0) / ENTRADA_POSE_MS);
+      llegar(1 - (1 - p) ** 3);
+      if (p < 1) requestAnimationFrame(entrar);
+    };
+    requestAnimationFrame(entrar);
+  });
+
   function aplicar(e) {
-    const clave = `${e.base}|${e.encima}|${e.t.toFixed(3)}|${e.rot.toFixed(2)}|${e.x.toFixed(1)}|${e.escala.toFixed(4)}|${e.opacidad.toFixed(3)}|${e.mascota.toFixed(3)}`;
+    const rotacion = e.rot - e.ladoPose * (geo.escritorio ? POSE.y : POSE.yMovil) * fuerzaPose + e.vaiven * VAIVEN * fuerzaPose;
+    const escala = e.escala * (1 - (1 - POSE.escala) * fuerzaPose);
+    const clave = `${e.base}|${e.encima}|${e.t.toFixed(3)}|${rotacion.toFixed(2)}|${e.x.toFixed(1)}|${escala.toFixed(4)}|${e.opacidad.toFixed(3)}|${e.mascota.toFixed(3)}`;
     if (clave === ultimo) return;
     ultimo = clave;
 
     capas.mostrar(e.base, e.encima, e.t);
-    fijarRotacion(telefono, e.rot);
+    fijarRotacion(telefono, rotacion);
+    telefono.style.setProperty("--pose-x", `${(POSE.x * fuerzaPose).toFixed(2)}deg`);
     escenario.style.setProperty("--vuelo-x", `${e.x}px`);
-    escenario.style.setProperty("--vuelo-escala", `${e.escala}`);
+    escenario.style.setProperty("--vuelo-escala", `${escala}`);
     escenario.style.opacity = e.opacidad === 1 ? "" : String(e.opacidad);
     telefono.style.willChange = e.enGiro ? "transform" : "auto";
     escenario.style.willChange = e.enGiro ? "transform" : "auto";

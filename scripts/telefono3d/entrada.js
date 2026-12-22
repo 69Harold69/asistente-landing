@@ -1,0 +1,21 @@
+// Piezas de three.js que usa assets/js/telefono3d.js. Si agregas una, corre `npm run generar`.
+export {
+  BoxGeometry,
+  BufferGeometry,
+  CompressedCubeTexture,
+  CylinderGeometry,
+  DirectionalLight,
+  Float32BufferAttribute,
+  Group,
+  HalfFloatType,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  Matrix4,
+  Mesh,
+  MeshPhysicalMaterial,
+  NeutralToneMapping,
+  PerspectiveCamera,
+  RGBAFormat,
+  Scene,
+  WebGLRenderer,
+} from "three";

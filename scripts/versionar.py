@@ -37,6 +37,9 @@ def calcular_hash():
     for f in fuentes():
         h.update(str(f.relative_to(RAIZ)).encode())
         h.update(V.sub("", f.read_text(encoding="utf-8")).encode())
+    # Reflejos del teléfono 3D: telefono3d.js los pide con su misma versión.
+    for f in sorted((RAIZ / "assets" / "luz").glob("*.bin")):
+        h.update(f.read_bytes())
     return h.hexdigest()[:10]
 
 

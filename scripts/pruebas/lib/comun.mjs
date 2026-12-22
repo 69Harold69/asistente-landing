@@ -33,8 +33,13 @@ export function lanzarChromium(extra = {}) {
   return chromium.launch({
     executablePath: rutaChromium(),
     headless: true,
-    args: ["--disable-dev-shm-usage", ...(extra.args ?? [])],
     ...extra,
+    // YARUKI_GPU=1: con la GPU de la máquina, para probar el teléfono con cuerpo 3D (sin GPU queda el de CSS).
+    args: [
+      "--disable-dev-shm-usage",
+      ...(process.env.YARUKI_GPU ? ["--enable-gpu", "--use-angle=gl", "--ignore-gpu-blocklist"] : []),
+      ...(extra.args ?? []),
+    ],
   });
 }
 
@@ -121,6 +126,12 @@ export async function esperarCarga(page, { portada = false } = {}) {
   await page.waitForLoadState("networkidle").catch(() => {});
   await page.evaluate(() => document.fonts.ready).catch(() => {});
   if (portada) await page.waitForSelector(".capa-escena", { state: "attached", timeout: 10000 }).catch(() => {});
+  if (portada && process.env.YARUKI_GPU) {
+    // Cuerpo 3D: llega después de `load`; hay que esperarlo o cambiaría el teléfono a media medición.
+    await page
+      .waitForFunction(() => document.getElementById("telefono")?.dataset.cuerpo === "3d", null, { timeout: 15000 })
+      .catch(() => console.error("AVISO: con YARUKI_GPU=1 no llegó el cuerpo 3D"));
+  }
   await dormir(portada ? 2200 : 400); // titular palabra por palabra y primer render de la escena
 }
 

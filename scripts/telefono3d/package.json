@@ -1,0 +1,15 @@
+{
+  "name": "yaruki-landing-telefono3d",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Genera assets/js/vendor/three-telefono.min.js: solo las piezas de three.js que usa telefono3d.js (desarrollo; no se publica).",
+  "type": "module",
+  "scripts": {
+    "luz": "node generar-luz.mjs",
+    "generar": "esbuild entrada.js --bundle --minify --format=esm --target=es2022 --legal-comments=none --banner:js=\"/*! three.js r188 (subconjunto) | MIT | https://threejs.org | ver LICENSE-three.txt */\" --outfile=../../assets/js/vendor/three-telefono.min.js && cp node_modules/three/LICENSE ../../assets/js/vendor/LICENSE-three.txt"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}

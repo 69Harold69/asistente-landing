@@ -1,4 +1,4 @@
-import { logotipo } from "../icons.js?v=4c0c80b309";
+import { logotipo } from "../icons.js?v=7466b401b9";
 
 /**
  * Login — copia de `ui/auth/LoginScreen.kt:104-193` (0.1.6a): logotipo de letras «Yaruki» (`displaySmall`,
