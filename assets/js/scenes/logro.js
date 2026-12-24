@@ -8,7 +8,7 @@
  * que no existe todavía). Lleva el chip "Próximamente" (regla de la
  * sección 2 del plan: toda función fuera del MVP se marca así).
  */
-import { iconoTrofeo } from "../icons.js?v=804f26f0c2";
+import { iconoTrofeo } from "../icons.js?v=3ecff9b0b6";
 
 export const id = "logro";
 

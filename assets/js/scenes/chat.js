@@ -1,4 +1,4 @@
-import { iconoTrazo, iconoMic, iconoEnviar } from "../icons.js?v=804f26f0c2";
+import { iconoTrazo, iconoMic, iconoEnviar } from "../icons.js?v=3ecff9b0b6";
 
 /**
  * Chat vivo (etapa 5, plan 4.3 y sección 2) — pool de 8 escenarios, uno al

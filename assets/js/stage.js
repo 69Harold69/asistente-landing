@@ -1,5 +1,5 @@
-import { ESCENAS } from "./scenes/registro.js?v=804f26f0c2";
-import { barraDeEstado } from "./icons.js?v=804f26f0c2";
+import { ESCENAS } from "./scenes/registro.js?v=3ecff9b0b6";
+import { barraDeEstado } from "./icons.js?v=3ecff9b0b6";
 
 /**
  * Escenario del teléfono 3D — orquestador (plan, 4.1/4.2/5.3/5.4).

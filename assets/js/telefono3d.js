@@ -17,7 +17,7 @@ import {
   RGBAFormat,
   Scene,
   WebGLRenderer,
-} from "./vendor/three-telefono.min.js?v=804f26f0c2";
+} from "./vendor/three-telefono.min.js?v=3ecff9b0b6";
 
 /**
  * Cuerpo 3D del teléfono (WebGL): marco de metal, vidrios, botones, puerto y cámaras con volumen y luz reales.
@@ -248,25 +248,15 @@ const RAD = PI / 180;
 const respirar = () =>
   new Promise((listo) => ("requestIdleCallback" in window ? requestIdleCallback(listo, { timeout: 400 }) : setTimeout(listo, 30)));
 
-/** Chrome no siempre respeta `failIfMajorPerformanceCaveat`: se revisa también el nombre del dibujante. */
-function porSoftware(gl) {
-  const info = gl.getExtension("WEBGL_debug_renderer_info");
-  const nombre = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(nombre);
-}
-
-export async function iniciarTelefono3d() {
+/** `lienzo` y `contexto` (WebGL 2) los crea main.js, que antes de descargar este módulo comprueba que haya GPU. */
+export async function iniciarTelefono3d(lienzo, contexto) {
   const escenario = document.getElementById("escenario-3d");
   const envoltorio = document.getElementById("tilt-telefono");
   const telefono = document.getElementById("telefono");
   if (!escenario || !envoltorio || !telefono) return false;
 
-  const lienzo = document.createElement("canvas");
   lienzo.className = "phone-lienzo";
   lienzo.setAttribute("aria-hidden", "true");
-  // Sin GPU (WebGL por software) cada cuadro trabaría la página: ahí se queda el teléfono de CSS.
-  const contexto = lienzo.getContext("webgl2", { failIfMajorPerformanceCaveat: true, alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power" });
-  if (!contexto || porSoftware(contexto)) return false;
   // Desde ya: el contexto también se puede perder a media carga, y three.js no lanza ningún error por eso.
   let montado = false;
   let perdidoAlCargar = false;
