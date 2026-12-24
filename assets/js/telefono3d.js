@@ -17,7 +17,7 @@ import {
   RGBAFormat,
   Scene,
   WebGLRenderer,
-} from "./vendor/three-telefono.min.js?v=7466b401b9";
+} from "./vendor/three-telefono.min.js?v=56b8a464d4";
 
 /**
  * Cuerpo 3D del teléfono (WebGL): marco de metal, vidrios, botones, puerto y cámaras con volumen y luz reales.

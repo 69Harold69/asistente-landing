@@ -1,5 +1,5 @@
-import { barraDeNavegacion, logotipo } from "../icons.js?v=7466b401b9";
-import { contar, detener } from "./contar.js?v=7466b401b9";
+import { barraDeNavegacion, logotipo } from "../icons.js?v=56b8a464d4";
+import { contar, detener } from "./contar.js?v=56b8a464d4";
 
 /**
  * Dashboard (cierre) — copia de `ui/dashboard/DashboardScreen.kt` (0.1.6a, `ContenidoDashboard` :186-279):

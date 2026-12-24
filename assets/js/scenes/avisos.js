@@ -1,4 +1,4 @@
-import { iconoTrazo, barraDeNavegacion } from "../icons.js?v=7466b401b9";
+import { iconoTrazo, barraDeNavegacion } from "../icons.js?v=56b8a464d4";
 
 /**
  * Avisos — la pestaña Notificaciones de la app, 1:1 de

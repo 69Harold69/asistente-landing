@@ -1,5 +1,5 @@
-import { iconoTrazo, barraDeNavegacion } from "../icons.js?v=7466b401b9";
-import { contar, detener } from "./contar.js?v=7466b401b9";
+import { iconoTrazo, barraDeNavegacion } from "../icons.js?v=56b8a464d4";
+import { contar, detener } from "./contar.js?v=56b8a464d4";
 
 /**
  * Elementos — pedido explícito del dueño (corrección 2026-10-04 a la
