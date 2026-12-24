@@ -1,5 +1,5 @@
-import { ESCENAS } from "./scenes/registro.js?v=56b8a464d4";
-import { barraDeEstado } from "./icons.js?v=56b8a464d4";
+import { ESCENAS } from "./scenes/registro.js?v=804f26f0c2";
+import { barraDeEstado } from "./icons.js?v=804f26f0c2";
 
 /**
  * Escenario del teléfono 3D — orquestador (plan, 4.1/4.2/5.3/5.4).
@@ -598,7 +598,9 @@ function inicializarCoreografia(telefono, pantalla, sombraVuelo) {
   });
 
   function aplicar(e) {
-    const rotacion = e.rot - e.ladoPose * (geo.escritorio ? POSE.y : POSE.yMovil) * fuerzaPose + e.vaiven * VAIVEN * fuerzaPose;
+    // «Reducir movimiento» en móvil: el teléfono no cambia de columna, así que tampoco voltea al otro lado.
+    const ladoPose = modo === "reducido" && !geo.escritorio ? LADO_HERO : e.ladoPose;
+    const rotacion = e.rot - ladoPose * (geo.escritorio ? POSE.y : POSE.yMovil) * fuerzaPose + e.vaiven * VAIVEN * fuerzaPose;
     const escala = e.escala * (1 - (1 - POSE.escala) * fuerzaPose);
     const clave = `${e.base}|${e.encima}|${e.t.toFixed(3)}|${rotacion.toFixed(2)}|${e.x.toFixed(1)}|${escala.toFixed(4)}|${e.opacidad.toFixed(3)}|${e.mascota.toFixed(3)}`;
     if (clave === ultimo) return;

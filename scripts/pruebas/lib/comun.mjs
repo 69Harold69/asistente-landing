@@ -130,7 +130,9 @@ export async function esperarCarga(page, { portada = false } = {}) {
     // Cuerpo 3D: llega después de `load`; hay que esperarlo o cambiaría el teléfono a media medición.
     await page
       .waitForFunction(() => document.getElementById("telefono")?.dataset.cuerpo === "3d", null, { timeout: 15000 })
-      .catch(() => console.error("AVISO: con YARUKI_GPU=1 no llegó el cuerpo 3D"));
+      .catch(() => {
+        throw new Error("con YARUKI_GPU=1 no llegó el cuerpo 3D: la prueba correría sobre el teléfono de CSS");
+      });
   }
   await dormir(portada ? 2200 : 400); // titular palabra por palabra y primer render de la escena
 }

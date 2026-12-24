@@ -176,6 +176,8 @@ export function inicializarTilt() {
     },
     { passive: true }
   );
+  // Llegó (o se fue) el cuerpo 3D con el cursor quieto: la inclinación pasa a su nuevo tope sin esperar otro movimiento.
+  telefono.addEventListener("yaruki:cuerpo", agendar);
   document.documentElement.addEventListener("pointerleave", () => {
     clearTimeout(idle);
     soltar();

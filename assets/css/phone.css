@@ -620,6 +620,11 @@
   pointer-events: none;
 }
 
+/* Contexto perdido: el teléfono volvió al de CSS y el lienzo muerto se pintaría como imagen rota. */
+.escenario-3d:not([data-cuerpo="3d"]) .phone-lienzo {
+  display: none;
+}
+
 /* Sombra del cuerpo sobre la página: detrás del lienzo, suave y corrida hacia abajo. */
 .escenario-3d[data-cuerpo="3d"]::before {
   content: "";

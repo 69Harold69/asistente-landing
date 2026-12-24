@@ -229,6 +229,8 @@ depende del scroll Y del mouse: no hay una secuencia finita que lo cubra.
   con el scroll (`VAIVEN`) y usa una perspectiva proporcional a su tamaño (phone.css). Ojo: con `isMobile` de Playwright el
   texto de la pantalla inclinada sale pixelado; es del emulador, con `--force-device-scale-factor=3` sale nítido.
 - **Pruebas:** el Chromium de `scripts/pruebas` va sin GPU y prueba el respaldo; con `YARUKI_GPU=1` prueba el cuerpo 3D.
+  `cuerpo3d.mjs` siempre usa la GPU: contexto perdido (a media carga o ya montado), restauración, ahorro de datos y
+  «reducir movimiento» (en móvil el teléfono conserva su pose, no voltea).
 - **Respaldo:** se descarga después de `load`. Sin WebGL 2 o sin GPU, con ahorro de datos, si falla la carga o se pierde el contexto,
   queda el teléfono de CSS (sin `data-cuerpo`), de frente y con la inclinación de 20°/10°.
 

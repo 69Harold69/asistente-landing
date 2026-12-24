@@ -17,7 +17,7 @@ import {
   RGBAFormat,
   Scene,
   WebGLRenderer,
-} from "./vendor/three-telefono.min.js?v=56b8a464d4";
+} from "./vendor/three-telefono.min.js?v=804f26f0c2";
 
 /**
  * Cuerpo 3D del teléfono (WebGL): marco de metal, vidrios, botones, puerto y cámaras con volumen y luz reales.
@@ -267,6 +267,17 @@ export async function iniciarTelefono3d() {
   // Sin GPU (WebGL por software) cada cuadro trabaría la página: ahí se queda el teléfono de CSS.
   const contexto = lienzo.getContext("webgl2", { failIfMajorPerformanceCaveat: true, alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power" });
   if (!contexto || porSoftware(contexto)) return false;
+  // Desde ya: el contexto también se puede perder a media carga, y three.js no lanza ningún error por eso.
+  let montado = false;
+  let perdidoAlCargar = false;
+  lienzo.addEventListener("webglcontextlost", (ev) => {
+    ev.preventDefault();
+    if (montado) caer();
+    else perdidoAlCargar = true;
+  });
+  lienzo.addEventListener("webglcontextrestored", () => {
+    if (montado) mostrar();
+  });
   await respirar();
 
   const renderer = new WebGLRenderer({ canvas: lienzo, context: contexto, alpha: true, antialias: true });
@@ -370,6 +381,7 @@ export async function iniciarTelefono3d() {
     vivo = true;
     escenario.dataset.cuerpo = "3d";
     telefono.dataset.cuerpo = "3d";
+    dimensionar(); // la perspectiva depende de `data-cuerpo`, y la ventana pudo cambiar mientras no había contexto
     pintarTema(); // el tema pudo cambiar durante la carga (la demo del modo oscuro)
     pintar();
     telefono.dispatchEvent(new CustomEvent("yaruki:cuerpo", { detail: { activo: true } }));
@@ -390,7 +402,13 @@ export async function iniciarTelefono3d() {
   }
   for (const o of piezas) o.visible = true;
   await respirar();
+  // Contexto perdido o un programa que esta GPU no pudo enlazar: se queda el teléfono de CSS.
+  if (perdidoAlCargar || contexto.isContextLost() || renderer.info.programs.some((p) => p.diagnostics?.runnable === false)) {
+    brillo.remove();
+    return false;
+  }
   escenario.prepend(lienzo);
+  montado = true;
   mostrar();
 
   const ob = new MutationObserver(pintar);
@@ -402,15 +420,16 @@ export async function iniciarTelefono3d() {
   };
   new MutationObserver(alCambiarTema).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", alCambiarTema);
-  new ResizeObserver(() => {
+  const alCambiarTamano = () => {
     if (dimensionar()) pintar();
-  }).observe(telefono);
-  lienzo.addEventListener("webglcontextlost", (ev) => {
-    ev.preventDefault();
-    caer();
-  });
-  lienzo.addEventListener("webglcontextrestored", () => {
-    mostrar();
+  };
+  new ResizeObserver(alCambiarTamano).observe(telefono);
+  // Otro monitor u otro zoom: cambia la densidad sin que cambie el ancho del teléfono.
+  let densidad = window.devicePixelRatio;
+  window.addEventListener("resize", () => {
+    if (densidad === window.devicePixelRatio) return;
+    densidad = window.devicePixelRatio;
+    alCambiarTamano();
   });
   return true;
 }

@@ -6,16 +6,16 @@ import {
   fijarTema,
   guardarTema,
   transicionarTema,
-} from "./theme.js?v=56b8a464d4";
-import { mostrarDemoDeTemaSiCorresponde, cancelarDemo } from "./theme-demo.js?v=56b8a464d4";
-import { inicializarEscenario } from "./stage.js?v=56b8a464d4";
-import { inicializarTilt } from "./tilt.js?v=56b8a464d4";
-import { inicializarReveals } from "./revelar.js?v=56b8a464d4";
-import { inicializarProgreso } from "./progreso.js?v=56b8a464d4";
-import { inicializarMagneticos } from "./magnetico.js?v=56b8a464d4";
-import { inicializarNavRecorrido } from "./nav-recorrido.js?v=56b8a464d4";
-import { inicializarMalla } from "./malla.js?v=56b8a464d4";
-import { inicializarIman } from "./iman.js?v=56b8a464d4";
+} from "./theme.js?v=804f26f0c2";
+import { mostrarDemoDeTemaSiCorresponde, cancelarDemo } from "./theme-demo.js?v=804f26f0c2";
+import { inicializarEscenario } from "./stage.js?v=804f26f0c2";
+import { inicializarTilt } from "./tilt.js?v=804f26f0c2";
+import { inicializarReveals } from "./revelar.js?v=804f26f0c2";
+import { inicializarProgreso } from "./progreso.js?v=804f26f0c2";
+import { inicializarMagneticos } from "./magnetico.js?v=804f26f0c2";
+import { inicializarNavRecorrido } from "./nav-recorrido.js?v=804f26f0c2";
+import { inicializarMalla } from "./malla.js?v=804f26f0c2";
+import { inicializarIman } from "./iman.js?v=804f26f0c2";
 
 /**
  * GSAP y ScrollTrigger se inyectan desde aquí, en orden (`async = false`), y no van como `<script defer>`
@@ -105,7 +105,7 @@ if (escenario) inicializarIman();
 */
 if (!navigator.connection?.saveData) {
   const cargar = () =>
-    import("./telefono3d.js?v=56b8a464d4").then((m) => m.iniciarTelefono3d()).catch(() => {});
+    import("./telefono3d.js?v=804f26f0c2").then((m) => m.iniciarTelefono3d()).catch(() => {});
   const alDesocuparse = () => ("requestIdleCallback" in window ? requestIdleCallback(cargar, { timeout: 2500 }) : setTimeout(cargar, 300));
   // En móvil el teléfono arranca abajo del titular: empieza con el primer toque o scroll, o 1.5 s después de cargar.
   const programar = () => {
