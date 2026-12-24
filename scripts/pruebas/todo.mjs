@@ -3,6 +3,7 @@
   todo: corre validar + sin-js + cls + licencias + dominio (--check y sus pruebas) + las pruebas de JSON-LD,
   IndexNow, guías y portada + malla + mirada + progreso + capturas + lighthouse (y la prueba tactil con --con-tactil) en ese
   orden, sin detenerse en la primera falla, y sale con 1 si CUALQUIERA falla.
+  Con YARUKI_GPU=1 las mismas pruebas corren sobre el cuerpo 3D del teléfono (sin ella, sobre el de CSS).
   Antes de todo, la guardia «registro» (#50): falla si en esta carpeta (o en lib/) hay un `test_*.py` o un
   `.mjs` que ningún paso corre y que no está en EXCEPCIONES.
 
@@ -57,6 +58,8 @@ const pasos = [
   ["malla", process.execPath, ["malla.mjs", "--salida", path.join(salida, "malla")]],
   // Mirada de la mascota (#27): dirección y tope, giros, transform intacto, reduced-motion y táctil.
   ["mirada", process.execPath, ["mirada.mjs", "--salida", path.join(salida, "mirada")]],
+  // Cuerpo 3D: respaldo si se pierde el contexto (a media carga o ya montado), restauración y «reducir movimiento». Necesita GPU.
+  ["cuerpo3d", process.execPath, ["cuerpo3d.mjs"]],
   // Rendijas en la pantalla del teléfono inclinado (#99): centinela detrás del frente y fondo de la pantalla = el de la escena.
   ["rendijas", process.execPath, ["rendijas.mjs", "--salida", path.join(salida, "rendijas")]],
   // Avance de la portada (#60, opción B): sin barra superior; riel entre los puntos, 0-100 %, desvanecido, reduced-motion y sin JS.

@@ -1,4 +1,4 @@
-import { iconoTelefono } from "../icons.js?v=4c0c80b309";
+import { iconoTelefono } from "../icons.js?v=3ecff9b0b6";
 
 /**
  * Llamada del usuario a Yaruki (issue #6 de la landing; backend #111,

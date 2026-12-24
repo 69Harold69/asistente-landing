@@ -37,6 +37,8 @@ import { ruedaHasta, reposo } from "./lib/scroll.mjs";
   Con la máquina cargada los cuadros se alargan, pero el criterio es el mismo (no se relaja ningún umbral).
 */
 const MAX_ESPERA = 15000;
+// Inclinación máxima: con cuerpo 3D (YARUKI_GPU=1) se suma a la pose de tres cuartos y es más corta (`MAX_3D`, tilt.js).
+const TOPE = process.env.YARUKI_GPU ? { x: 8, y: 11 } : { x: 10, y: 20 };
 
 const a = leerArgs();
 const salida = carpetaSalida(a.salida, "~/Pictures/yaruki-landing-2026-11/mirada");
@@ -292,7 +294,7 @@ async function lineasEnCaja(page, analizador, selector, dpr) {
   return { ...peor, validas };
 }
 
-async function probarCara(nombre, ruta, selector, tope, { query = "", maxX = 10, maxY = 20, etiqueta = "" } = {}) {
+async function probarCara(nombre, ruta, selector, tope, { query = "", maxX = TOPE.x, maxY = TOPE.y, etiqueta = "" } = {}) {
   console.log(`\n== ${nombre}${etiqueta}`);
   const { ctx, page } = await abrir({ ruta: ruta + query, etiqueta: `mirada ${nombre}${etiqueta}` });
   await esperarQuieto(page, "#telefono");
@@ -408,8 +410,10 @@ try {
     const aba = await medir(tel.x, 896);
     const lat = Math.min(izq.lateral, der.lateral);
     const ver = Math.max(arr.vertical, aba.vertical);
-    ok(lat >= minimoLateral, `el giro lateral se ve (diferencia de alto entre bordes ${izq.lateral.toFixed(1)} / ${der.lateral.toFixed(1)} px ≥ ${minimoLateral})`);
-    ok(lat > ver * 1.5, `lateral claramente mayor que vertical (${lat.toFixed(1)} px contra ${ver.toFixed(1)} px)`);
+    // Con cuerpo 3D la inclinación se suma a la pose de 22°: los dos lados ya no son simétricos, pero los dos se ven.
+    if (process.env.YARUKI_GPU) ok(lat >= 25, `la inclinación lateral se ve a los dos lados de la pose (${izq.lateral.toFixed(1)} / ${der.lateral.toFixed(1)} px ≥ 25)`);
+    else ok(lat >= minimoLateral, `el giro lateral se ve (diferencia de alto entre bordes ${izq.lateral.toFixed(1)} / ${der.lateral.toFixed(1)} px ≥ ${minimoLateral})`);
+    if (!process.env.YARUKI_GPU) ok(lat > ver * 1.5, `lateral claramente mayor que vertical (${lat.toFixed(1)} px contra ${ver.toFixed(1)} px)`);
     await ctx.close();
   }
 
@@ -601,7 +605,9 @@ try {
     ok(girosMira.length >= 2 && conEspalda >= 2, `hubo giros con la espalda a la vista para medir la mirada (${girosMira.length} giros, ${conEspalda} con espalda)`);
     ok(crece <= 0.002, `durante los giros la mirada no sigue al cursor: solo baja (máx. subida ${crece.toFixed(3)}${creceDonde ? "; " + creceDonde : ""})`);
     ok(tarde.length >= 1 && Math.max(...tarde) < 0.05, `durante los giros la mirada se apaga: pasados 600 ms ya está en ~0 (${tarde.length} muestras, máx ${Math.max(0, ...tarde).toFixed(3)} de 1)`);
-    ok(e.angulo !== null && (e.angulo < 0.6 || e.angulo > 359.4) && e.escena === "splash", `al regresar arriba el teléfono queda de frente en splash (${e.angulo?.toFixed(2)}°, ${e.escena})`);
+    const poseReposo = process.env.YARUKI_GPU ? 360 - 22 : 0; // POSE.y de stage.js, volteado hacia el texto
+    const desvio = Math.abs(((e.angulo - poseReposo + 540) % 360) - 180);
+    ok(e.angulo !== null && desvio < 0.6 && e.escena === "splash", `al regresar arriba el teléfono queda en su pose de reposo (${poseReposo}°) en splash (${e.angulo?.toFixed(2)}°, ${e.escena})`);
     /* La escala de la mascota la suaviza stage.js con el scroll: con la máquina cargada sigue bajando un rato después
        de que el estado «reposa» (corrida 10/10 de la auditoría del control 1: «scale(1.06503)»). Se espera por ESTADO
        (#88) a que vuelva a la de antes o deje de cambiar; la aserción no cambia: debe quedar igual que antes. */

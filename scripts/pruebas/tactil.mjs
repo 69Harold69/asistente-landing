@@ -31,6 +31,11 @@ import {
 import { reposo } from "./lib/scroll.mjs";
 
 const a = leerArgs();
+// Cuerpo 3D (YARUKI_GPU=1): «de frente» es su pose de reposo (POSE.yMovil de stage.js, a un lado o al otro) y, a media
+// lectura, el vaivén del scroll. Fuera de eso sigue siendo un fallo.
+const POSE = process.env.YARUKI_GPU ? 27 : 0;
+const VAIVEN = process.env.YARUKI_GPU ? 9 : 0;
+const desvio = (angulo, vaiven = 0) => Math.max(0, Math.abs(Math.min(angulo, 360 - angulo) - POSE) - vaiven);
 const salida = carpetaSalida(a.salida, "~/Pictures/yaruki-landing-2026-11/tactil");
 const nombres = lista(a.dispositivos, ["Pixel 7", "iPhone 15"]);
 const tema = a.tema === "oscuro" ? "dark" : "light";
@@ -196,7 +201,7 @@ async function probar(nombre) {
   ).filter(Boolean);
   const maximo = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
   const inicio = await page.evaluate(leerEstado);
-  if (inicio.escena !== "splash" || Math.min(inicio.angulo, 360 - inicio.angulo) > 3) fallos.push(`inicio: se esperaba splash de frente, hay ${inicio.escena} a ${inicio.angulo?.toFixed(1)} grados`);
+  if (inicio.escena !== "splash" || desvio(inicio.angulo) > 3) fallos.push(`inicio: se esperaba splash de frente, hay ${inicio.escena} a ${inicio.angulo?.toFixed(1)} grados`);
 
   /*
     En reposo a mitad de pagina el telefono puede estar a medio vuelo hacia la escena vecina
@@ -248,7 +253,7 @@ async function probar(nombre) {
     }
     const e = await reposo(page, leerEstado, { ms: 600 });
     v(`llegada ${etiqueta} (${fin}): y=${e.y} escena=${e.escena} giro=${e.angulo?.toFixed(0)}`);
-    const frente = Math.min(e.angulo, 360 - e.angulo);
+    const frente = desvio(e.angulo, VAIVEN);
     const s = leida(secciones, e.y + alto * 0.25, alto); // con el borde arriba, la seccion es la que empieza ahi
     const permit = permitidas[etiqueta] ?? [];
     const ok = permit.includes(e.escena) && frente <= 8;
@@ -286,7 +291,7 @@ async function probar(nombre) {
   }
   fallos.push(...analizar(await tomarMuestras(page), "subiendo", "subida con flings"));
   const fin = await reposo(page, leerEstado, { ms: 800 });
-  const frente = Math.min(fin.angulo, 360 - fin.angulo);
+  const frente = desvio(fin.angulo);
   if (fin.y > 4 || fin.escena !== "splash" || frente > 3) fallos.push(`regreso arriba: y=${fin.y}, escena=${fin.escena}, giro=${fin.angulo?.toFixed(1)} (se esperaba 0, splash, de frente)`);
   await page.screenshot({ path: path.join(salida, `tactil-${tag}-regreso-arriba.png`) });
 

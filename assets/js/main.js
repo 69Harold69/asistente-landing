@@ -6,16 +6,16 @@ import {
   fijarTema,
   guardarTema,
   transicionarTema,
-} from "./theme.js?v=4c0c80b309";
-import { mostrarDemoDeTemaSiCorresponde, cancelarDemo } from "./theme-demo.js?v=4c0c80b309";
-import { inicializarEscenario } from "./stage.js?v=4c0c80b309";
-import { inicializarTilt } from "./tilt.js?v=4c0c80b309";
-import { inicializarReveals } from "./revelar.js?v=4c0c80b309";
-import { inicializarProgreso } from "./progreso.js?v=4c0c80b309";
-import { inicializarMagneticos } from "./magnetico.js?v=4c0c80b309";
-import { inicializarNavRecorrido } from "./nav-recorrido.js?v=4c0c80b309";
-import { inicializarMalla } from "./malla.js?v=4c0c80b309";
-import { inicializarIman } from "./iman.js?v=4c0c80b309";
+} from "./theme.js?v=3ecff9b0b6";
+import { mostrarDemoDeTemaSiCorresponde, cancelarDemo } from "./theme-demo.js?v=3ecff9b0b6";
+import { inicializarEscenario } from "./stage.js?v=3ecff9b0b6";
+import { inicializarTilt } from "./tilt.js?v=3ecff9b0b6";
+import { inicializarReveals } from "./revelar.js?v=3ecff9b0b6";
+import { inicializarProgreso } from "./progreso.js?v=3ecff9b0b6";
+import { inicializarMagneticos } from "./magnetico.js?v=3ecff9b0b6";
+import { inicializarNavRecorrido } from "./nav-recorrido.js?v=3ecff9b0b6";
+import { inicializarMalla } from "./malla.js?v=3ecff9b0b6";
+import { inicializarIman } from "./iman.js?v=3ecff9b0b6";
 
 /**
  * GSAP y ScrollTrigger se inyectan desde aquí, en orden (`async = false`), y no van como `<script defer>`
@@ -97,3 +97,39 @@ inicializarMagneticos();
 inicializarNavRecorrido(escenario);
 // Imán de lectura en móvil táctil (#122): solo con la coreografía armada (no en el modo de inspección `?escena=`).
 if (escenario) inicializarIman();
+
+/*
+  Cuerpo 3D del teléfono (telefono3d.js + three.js, ~130 KB comprimidos): se descarga después de `load` y con la página
+  desocupada, para no competir con el titular. Mientras llega (o si no hay WebGL 2, falla o el visitante ahorra datos) se
+  ve el teléfono de CSS.
+*/
+if (!navigator.connection?.saveData) {
+  const cargar = () => {
+    const lienzo = document.createElement("canvas");
+    // Sin GPU (WebGL por software) cada cuadro trabaría la página: se queda el teléfono de CSS y no se descarga nada.
+    const gl = lienzo.getContext("webgl2", { failIfMajorPerformanceCaveat: true, alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power" });
+    if (!gl) return;
+    // Chrome no siempre respeta `failIfMajorPerformanceCaveat`: se revisa también el nombre del dibujante.
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) {
+      gl.getExtension("WEBGL_lose_context")?.loseContext(); // libera la memoria ya
+      return;
+    }
+    import("./telefono3d.js?v=3ecff9b0b6").then((m) => m.iniciarTelefono3d(lienzo, gl)).catch(() => {});
+  };
+  const alDesocuparse = () => ("requestIdleCallback" in window ? requestIdleCallback(cargar, { timeout: 2500 }) : setTimeout(cargar, 300));
+  // En móvil el teléfono arranca abajo del titular: empieza con el primer toque o scroll, o 1.5 s después de cargar.
+  const programar = () => {
+    if (window.innerWidth >= 1000) return alDesocuparse();
+    const avisos = ["scroll", "touchstart", "pointerdown"];
+    const ya = () => {
+      clearTimeout(reloj);
+      for (const a of avisos) removeEventListener(a, ya);
+      alDesocuparse();
+    };
+    const reloj = setTimeout(ya, 1500);
+    for (const a of avisos) addEventListener(a, ya, { passive: true });
+  };
+  if (document.readyState === "complete") programar();
+  else window.addEventListener("load", programar, { once: true });
+}

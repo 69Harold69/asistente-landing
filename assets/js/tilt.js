@@ -35,6 +35,9 @@
 */
 // Grados máximos: x = rotateX (arriba/abajo), y = rotateY (a los lados).
 const MAX = { x: 10, y: 20 };
+// Con el cuerpo 3D la inclinación se suma a la pose de tres cuartos (stage.js, POSE): recorrido más corto para que nunca
+// quede plano de frente ni tan de lado que la pantalla no se lea.
+const MAX_3D = { x: 8, y: 11 };
 // Perspectiva efectiva de la inclinación y la del contenedor (phone.css, `.escenario-3d`), en px.
 const PERSPECTIVA = 900;
 const PERSPECTIVA_GIRO = 1600;
@@ -137,8 +140,9 @@ export function inicializarTilt() {
     const nx = lim(dx / Math.max(80, alcanceX));
     const ny = lim(dy / Math.max(80, dy < 0 ? cy : window.innerHeight - cy));
     // El teléfono "mira" hacia el cursor.
-    obj.ry = nx * MAX.y;
-    obj.rx = -ny * MAX.x;
+    const max = telefono.dataset.cuerpo === "3d" ? MAX_3D : MAX;
+    obj.ry = nx * max.y;
+    obj.rx = -ny * max.x;
     obj.pf = 1;
     if (!mascotaCreciendo) {
       obj.mx = nx;
@@ -172,6 +176,8 @@ export function inicializarTilt() {
     },
     { passive: true }
   );
+  // Llegó (o se fue) el cuerpo 3D con el cursor quieto: la inclinación pasa a su nuevo tope sin esperar otro movimiento.
+  telefono.addEventListener("yaruki:cuerpo", agendar);
   document.documentElement.addEventListener("pointerleave", () => {
     clearTimeout(idle);
     soltar();

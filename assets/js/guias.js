@@ -6,7 +6,7 @@ import {
   fijarTema,
   guardarTema,
   transicionarTema,
-} from "./theme.js?v=4c0c80b309";
+} from "./theme.js?v=3ecff9b0b6";
 
 /*
   Yaruki — páginas-guía. Lo único que hace JS aquí es el toggle de tema (mejora progresiva: sin JS la

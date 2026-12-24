@@ -212,6 +212,28 @@ que el teléfono ya no esté a la vista.
 cambio de escena. Los tamaños de `scenes.css` están en `--dp` (1dp =
 100cqw/360), con los dp/sp reales del código Compose de la app.
 
+## Cuerpo 3D del teléfono (`assets/js/telefono3d.js`)
+
+El marco, los vidrios, los botones y las cámaras son un modelo real en WebGL (geometría propia, sin archivos de terceros);
+la pantalla sigue siendo HTML vivo, encima del canvas y con la misma cámara. Se eligió esto y no una secuencia de imágenes
+prerenderizadas (la técnica con la que se suele imitar a Apple) porque la pantalla cambia sola, hay dos temas y el ángulo
+depende del scroll Y del mouse: no hay una secuencia finita que lo cubra.
+
+- **Sincronía:** un MutationObserver lee las variables que ya escriben `stage.js` y `tilt.js` y pinta en el mismo cuadro. No
+  hay bucle propio: quieto, no cuesta nada.
+- **Pose:** en reposo queda de tres cuartos, volteado hacia el texto (`POSE` en `stage.js`); el cursor suma hasta 11° a los
+  lados y 8° arriba/abajo (`MAX_3D` en `tilt.js`). El grosor (10.5 % del ancho) vive en `GROSOR` y en `--phone-depth`.
+- **Reflejos:** `assets/luz/estudio.bin` (24 KB) ya viene calculado; se regenera con `cd scripts/telefono3d &&
+  YARUKI_GPU=1 npm run luz` si cambian las luces (`estudio.js`). Calcularlo en cada visita era lo más caro del arranque.
+- **Móvil:** el cuerpo empieza a cargar con el primer toque o scroll, o 1.5 s después de `load`; reposa a 27°, se mece 9°
+  con el scroll (`VAIVEN`) y usa una perspectiva proporcional a su tamaño (phone.css). Ojo: con `isMobile` de Playwright el
+  texto de la pantalla inclinada sale pixelado; es del emulador, con `--force-device-scale-factor=3` sale nítido.
+- **Pruebas:** el Chromium de `scripts/pruebas` va sin GPU y prueba el respaldo; con `YARUKI_GPU=1` prueba el cuerpo 3D.
+  `cuerpo3d.mjs` siempre usa la GPU: contexto perdido (a media carga o ya montado), restauración, ahorro de datos y
+  «reducir movimiento» (en móvil el teléfono conserva su pose, no voltea).
+- **Respaldo:** se descarga después de `load`. Sin WebGL 2 o sin GPU, con ahorro de datos, si falla la carga o se pierde el contexto,
+  queda el teléfono de CSS (sin `data-cuerpo`), de frente y con la inclinación de 20°/10°.
+
 ## SEO técnico
 
 - **`sitemap.xml`:** las 4 páginas públicas con URL absoluta y barra final, igual
@@ -661,6 +683,9 @@ falta — no quedó ningún `node_modules/`/`package.json` en el repo.
   (idéntico al `LICENSE` de `npm pack canvas-confetti@1.9.4`; el
   `canvas-confetti.min.js` es byte a byte `dist/confetti.browser.js` de ese
   paquete, verificado el 2026-11-10).
+- **three.js 0.188.0** (`three-telefono.min.js`, solo las piezas que usa `telefono3d.js`; ~137 KB con gzip) — el cuerpo
+  3D del teléfono. Se genera con `cd scripts/telefono3d && npm ci && npm run generar` (esbuild; el sitio sigue sin
+  build). Licencia **MIT**, texto en `assets/js/vendor/LICENSE-three.txt`.
 - **Íconos de las escenas** (no son librerías, son paths copiados en `assets/js/icons.js` y `scenes/chat.js`): los de
   tipo de Elemento vienen de `IconosBento.kt` de la app, que los toma de **Lucide** (ISC; «calendar» deriva de Feather,
   MIT), y los de la barra inferior, el botón del asistente y el check de las preguntas son paths literales de

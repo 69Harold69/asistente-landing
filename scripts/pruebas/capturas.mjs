@@ -151,9 +151,13 @@ async function recorridoPortada(combo, dir, nombreCombo) {
   // Con el borde de la sección arriba y en reposo, el teléfono muestra SU escena y está de frente
   // (lo mismo que exige `tactil` en móvil; aquí se cubre la rueda en escritorio y tablet).
   const exigir = (e, seccion) => {
-    const frente = e.angulo === null ? 0 : Math.min(e.angulo, 360 - e.angulo);
+    // Con cuerpo 3D (YARUKI_GPU=1) «de frente» es su pose de reposo (POSE de stage.js), más el vaivén del scroll sin mouse.
+    const escritorio = TAMANOS[combo.tam].viewport.width >= 1024;
+    const pose = !process.env.YARUKI_GPU ? 0 : escritorio ? 22 : 27;
+    const vaiven = pose && !escritorio && !combo.reducido ? 9 : 0;
+    const frente = e.angulo === null ? 0 : Math.max(0, Math.abs(Math.min(e.angulo, 360 - e.angulo) - pose) - vaiven);
     if (!permitidas[seccion]?.includes(e.escena) || frente > 8)
-      guardia.fallas.push({ tipo: "coreografia", detalle: `en "${seccion}" (y=${e.y}) el teléfono muestra "${e.escena}" a ${frente.toFixed(0)}°; se esperaba ${permitidas[seccion]?.join("/")} de frente`, contexto: nombreCombo });
+      guardia.fallas.push({ tipo: "coreografia", detalle: `en "${seccion}" (y=${e.y}) el teléfono muestra "${e.escena}" a ${e.angulo?.toFixed(0)}°; se esperaba ${permitidas[seccion]?.join("/")} de frente`, contexto: nombreCombo });
   };
   for (const s of info.filter(Boolean)) {
     const y = s.id === "hero" ? 0 : s.top;

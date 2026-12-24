@@ -79,6 +79,10 @@ if sha(V / "gsap.min.js") != "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a7
     falla("gsap.min.js no es el de gsap@3.15.0 de npm")
 if sha(V / "ScrollTrigger.min.js") != "b0b14d67b55b0c43c756ac0b106cfcb09d0879945f6ead64451065b0672916a2":
     falla("ScrollTrigger.min.js no es el de gsap@3.15.0 de npm")
+if "three.js authors" not in (V / "LICENSE-three.txt").read_text(encoding="utf-8"):
+    falla("LICENSE-three.txt: falta el copyright de three.js")
+if sha(V / "three-telefono.min.js") != "7aeed3b737a361e1e3f0cf1cb03d6600d14e6051f290513fa43cdf8bd5e6c4db":
+    falla("three-telefono.min.js no es el que genera scripts/telefono3d (three@0.188.0, esbuild@0.28.2)")
 
 # Íconos copiados (Lucide/Feather de IconosBento.kt y Material de material-icons-core): auditoría de la Fase 2.
 iconos = RAIZ / "assets/js/LICENSE-iconos.txt"

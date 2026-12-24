@@ -1,4 +1,4 @@
-import { iconoTrazo, iconoMic, iconoEnviar } from "../icons.js?v=4c0c80b309";
+import { iconoTrazo, iconoMic, iconoEnviar } from "../icons.js?v=3ecff9b0b6";
 
 /**
  * Chat vivo (etapa 5, plan 4.3 y sección 2) — pool de 8 escenarios, uno al
@@ -22,29 +22,28 @@ import { iconoTrazo, iconoMic, iconoEnviar } from "../icons.js?v=4c0c80b309";
  */
 export const id = "chat";
 
+// Tablas y no `Intl`: arrancar `Intl.DateTimeFormat` era lo más caro de la carga (~75 ms con el procesador ×4 más lento).
+// Son los mismos textos que da es-MX en Chromium.
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
 /**
  * Próximo viernes en el formato de `describirFechaRelativa` del backend (#89):
  * "viernes 6 de noviembre" (día de la semana, día y mes en minúsculas, sin
  * año si es el actual). Si hoy es viernes, el próximo es en 7 días.
  */
-function proximoViernes() {
-  const d = new Date();
+function proximoViernes(hoy = new Date()) {
+  const d = new Date(hoy);
   d.setDate(d.getDate() + (((5 - d.getDay() + 7) % 7) || 7));
-  const f = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long" });
-  const partes = Object.fromEntries(f.formatToParts(d).map((p) => [p.type, p.value]));
-  const anio = d.getFullYear() !== new Date().getFullYear() ? ` de ${d.getFullYear()}` : "";
-  return `${partes.weekday} ${partes.day} de ${partes.month}${anio}`;
+  const anio = d.getFullYear() !== hoy.getFullYear() ? ` de ${d.getFullYear()}` : "";
+  return `viernes ${d.getDate()} de ${MESES[d.getMonth()]}${anio}`;
 }
 
 /** "9 oct 2026": fecha de mañana con el mismo estilo MEDIUM de la app (locale es-MX). */
-function fechaDeManana() {
-  const manana = new Date();
-  manana.setDate(manana.getDate() + 1);
-  try {
-    return new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" }).format(manana);
-  } catch {
-    return manana.toLocaleDateString();
-  }
+function fechaDeManana(hoy = new Date()) {
+  const d = new Date(hoy);
+  d.setDate(d.getDate() + 1);
+  return `${d.getDate()} ${MESES_CORTOS[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 /*
